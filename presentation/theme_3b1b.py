@@ -38,7 +38,8 @@ from manim import (
 )
 
 # ---------------------------------------------------------------------------
-# Light-Paper 3Blue1Brown Color System ("don't make it dark")
+# Strict 3-Accent Light-Paper 3Blue1Brown Color System ("don't make it dark")
+# Neutrals (60% canvas / 30% structure) + 3 Semantic Accents (Cobalt, Amber, Crimson)
 # ---------------------------------------------------------------------------
 BG_PAPER = "#F8F6F0"        # Warm archival paper
 BG_CARD = "#FFFFFF"         # Crisp elevated surface
@@ -49,24 +50,17 @@ BORDER_SUBTLE = "#D8D0C0"   # Hairline card border
 
 INK_PRIMARY = "#182433"     # Deep slate navy (12:1+ contrast on paper)
 INK_SECONDARY = "#4D5F73"   # Muted steel slate
-INK_MUTED = "#7A8999"       # Subtle captions / ticks
+INK_MUTED = "#6E7E8F"       # Accessible neutral slate for secondary chart tiers
 
-COBALT = "#1D5B9E"          # Primary: Crude Oil / Pipelines / Core Blue
-COBALT_MID = "#3B7BC4"
+COBALT = "#1D5B9E"          # Accent 1 (Primary): Crude / Pipelines / Baseline Structure
+COBALT_MID = "#4A82BE"
 COBALT_LIGHT = "#D8E7F7"
 
-AMBER = "#C67600"           # Highlight Gold: Refined Products / Crack Spread
-AMBER_BRIGHT = "#E08B00"
+AMBER = "#C67600"           # Accent 2 (Highlight): Refined Fuel / Margins / Insight
 AMBER_LIGHT = "#FBEBD2"
 
-TEAL = "#0E7C6B"            # Positive / Non-OPEC / Retained Supply
-TEAL_LIGHT = "#D5EFEA"
-
-CRIMSON = "#B83227"         # Risk / Shortfall / Peak Bottleneck / HHI Alert
+CRIMSON = "#B83227"         # Accent 3 (Alert): Concentration / Bottleneck / Shock Risk
 CRIMSON_LIGHT = "#FADCD9"
-
-PLUM = "#69499B"            # OPEC / West Coast Isolation / Secondary Series
-PLUM_LIGHT = "#EAE2F6"
 
 FONT_SANS = "Noto Sans"
 FONT_SERIF = "DejaVu Serif"
@@ -90,7 +84,7 @@ def tex_math(
 
     Preserves relative glyph proportions across fractions, integrals, and sums
     by scaling according to the SVG's natural typographic height in points.
-    Supports predefined xcolor names: ink, slate, cobalt, amber, teal, crimson, plum.
+    Supports predefined xcolor names: ink, slate, cobalt, amber, crimson, paper.
     """
     _ensure_cache()
     wrapped = f"$\\displaystyle {latex_body}$" if display else f"${latex_body}$"
@@ -101,9 +95,7 @@ def tex_math(
 \definecolor{{slate}}{{HTML}}{{4D5F73}}
 \definecolor{{cobalt}}{{HTML}}{{1D5B9E}}
 \definecolor{{amber}}{{HTML}}{{C67600}}
-\definecolor{{teal}}{{HTML}}{{0E7C6B}}
 \definecolor{{crimson}}{{HTML}}{{B83227}}
-\definecolor{{plum}}{{HTML}}{{69499B}}
 \definecolor{{paper}}{{HTML}}{{F8F6F0}}
 \definecolor{{defaultc}}{{HTML}}{{{default_hex}}}
 \begin{{document}}
@@ -178,7 +170,7 @@ def make_header(
         kicker.upper(),
         font=FONT_SANS,
         weight=BOLD,
-        font_size=14,
+        font_size=15,
         color=accent_color,
     )
     if title_accent:
@@ -190,7 +182,7 @@ def make_header(
             markup,
             font=FONT_SANS,
             weight=BOLD,
-            font_size=30,
+            font_size=32,
             color=INK_PRIMARY,
         )
     else:
@@ -198,25 +190,25 @@ def make_header(
             title_lead,
             font=FONT_SANS,
             weight=BOLD,
-            font_size=30,
+            font_size=32,
             color=INK_PRIMARY,
         )
-    if title_row.width > 9.35:
-        title_row.scale_to_fit_width(9.35)
+    if title_row.width > 9.10:
+        title_row.scale_to_fit_width(9.10)
 
     left_stack = VGroup(kicker_txt, title_row).arrange(DOWN, aligned_edge=LEFT, buff=0.06)
-    left_stack.to_edge(UP, buff=0.28).set_x(-6.45 + left_stack.width / 2.0)
+    left_stack.to_edge(UP, buff=0.25).set_x(-6.45 + left_stack.width / 2.0)
 
     tag_pill_txt = Text(
         slide_tag,
         font=FONT_MONO,
-        font_size=12,
+        font_size=13,
         color=INK_SECONDARY,
     )
     tag_pill_bg = RoundedRectangle(
-        width=tag_pill_txt.width + 0.34,
-        height=0.34,
-        corner_radius=0.17,
+        width=tag_pill_txt.width + 0.36,
+        height=0.38,
+        corner_radius=0.19,
         fill_color=BG_ALT,
         fill_opacity=1.0,
         stroke_color=BORDER_SUBTLE,
@@ -224,7 +216,7 @@ def make_header(
     )
     tag_pill = VGroup(tag_pill_bg, tag_pill_txt)
     tag_pill_txt.move_to(tag_pill_bg.get_center())
-    tag_pill.to_edge(UP, buff=0.36).set_x(6.45 - tag_pill.width / 2.0)
+    tag_pill.to_edge(UP, buff=0.34).set_x(6.45 - tag_pill.width / 2.0)
 
     rule_y = left_stack.get_bottom()[1] - 0.14
     rule = Line(
@@ -280,23 +272,43 @@ def make_kpi_card(
     sub_text: str,
     accent: str = COBALT,
     width: float = 2.95,
-    height: float = 1.38,
+    height: float = 1.48,
 ) -> VGroup:
-    """Crisp KPI tile with top color bar."""
+    """Crisp KPI tile with high-contrast legible hierarchy."""
     card = make_card(width=width, height=height, corner_radius=0.14)
     body = card[-1]
     top_bar = Line(
         body.get_corner(UP + LEFT) + RIGHT * 0.18 + DOWN * 0.02,
         body.get_corner(UP + RIGHT) + LEFT * 0.18 + DOWN * 0.02,
         stroke_color=accent,
-        stroke_width=4.0,
+        stroke_width=4.5,
     )
-    lbl = Text(label.upper(), font=FONT_SANS, weight=BOLD, font_size=13, color=INK_SECONDARY)
-    val = Text(value_text, font=FONT_SANS, weight=BOLD, font_size=30, color=accent)
-    sub = Text(sub_text, font=FONT_SANS, font_size=13, color=INK_MUTED)
-    content = VGroup(lbl, val, sub).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
+    lbl = Text(label.upper(), font=FONT_SANS, weight=BOLD, font_size=14, color=INK_SECONDARY)
+    val = Text(value_text, font=FONT_SANS, weight=BOLD, font_size=34, color=accent)
+    if val.width > width - 0.44:
+        val.scale_to_fit_width(width - 0.44)
+    sub = Text(sub_text, font=FONT_SANS, font_size=14, color=INK_SECONDARY)
+    if sub.width > width - 0.42:
+        sub.scale_to_fit_width(width - 0.42)
+    content = VGroup(lbl, val, sub).arrange(DOWN, aligned_edge=LEFT, buff=0.09)
     content.move_to(body.get_center()).align_to(body, LEFT).shift(RIGHT * 0.22)
     return VGroup(card, top_bar, content)
+
+
+def _split_line_near_mid(text: str) -> str:
+    """Split a long single-line string into two balanced lines near the middle space."""
+    words = text.split()
+    if len(words) <= 3:
+        return text
+    best_idx = len(words) // 2
+    best_diff = 10**9
+    for i in range(1, len(words)):
+        left_len = len(" ".join(words[:i]))
+        right_len = len(" ".join(words[i:]))
+        if abs(left_len - right_len) < best_diff:
+            best_diff = abs(left_len - right_len)
+            best_idx = i
+    return " ".join(words[:best_idx]) + "\n" + " ".join(words[best_idx:])
 
 
 def make_callout(
@@ -304,12 +316,38 @@ def make_callout(
     body_text: str,
     accent: str = AMBER,
     width: float = 12.9,
-    height: float = 0.78,
+    height: float = 0.84,
 ) -> VGroup:
-    """Bottom editorial insight callout bar with left vertical accent."""
+    """Bottom editorial insight callout bar that wraps instead of shrinking font size."""
+    t_lead_single = Text(lead + " ", font=FONT_SANS, weight=BOLD, font_size=18, color=accent)
+    t_body_single = Text(body_text, font=FONT_SANS, font_size=17, color=INK_PRIMARY)
+    single_row = VGroup(t_lead_single, t_body_single).arrange(RIGHT, buff=0.08, aligned_edge=DOWN)
+
+    if single_row.width <= width - 0.60:
+        box_h = height
+        txt = single_row
+    else:
+        # Wrap onto 2 crisp 17pt lines instead of scaling the text down
+        wrapped = _split_line_near_mid(f"{lead}  {body_text}")
+        box_h = max(height, 0.96)
+        txt = Text(wrapped, font=FONT_SANS, font_size=17, color=INK_PRIMARY, line_spacing=1.24)
+        if txt.width > width - 0.60:
+            txt.scale_to_fit_width(width - 0.60)
+        # Highlight the lead prefix on line 1 using MarkupText so accent stays bold & clear
+        first_line, second_line = wrapped.split("\n", 1)
+        if first_line.startswith(lead):
+            rest_first = first_line[len(lead):]
+            markup = (
+                f"<span foreground='{accent}'><b>{html.escape(lead)}</b></span>"
+                f"{html.escape(rest_first)}\n{html.escape(second_line)}"
+            )
+            txt = MarkupText(markup, font=FONT_SANS, font_size=17, color=INK_PRIMARY, line_spacing=1.24)
+            if txt.width > width - 0.60:
+                txt.scale_to_fit_width(width - 0.60)
+
     card = make_card(
         width=width,
-        height=height,
+        height=box_h,
         fill_color=BG_CARD,
         border_color=BORDER_SUBTLE,
         corner_radius=0.10,
@@ -322,25 +360,20 @@ def make_callout(
         stroke_color=accent,
         stroke_width=5.0,
     )
-    t_lead = Text(lead + " ", font=FONT_SANS, weight=BOLD, font_size=17, color=accent)
-    t_body = Text(body_text, font=FONT_SANS, font_size=17, color=INK_PRIMARY)
-    txt = VGroup(t_lead, t_body).arrange(RIGHT, buff=0.08, aligned_edge=DOWN)
-    if txt.width > width - 0.6:
-        txt.scale_to_fit_width(width - 0.6)
-    txt.move_to(rect.get_center()).align_to(rect, LEFT).shift(RIGHT * 0.24)
+    txt.move_to(rect.get_center()).align_to(rect, LEFT).shift(RIGHT * 0.26)
     return VGroup(card, bar, txt)
 
 
-def make_badge(text: str, bg: str, fg: str, font_size: int = 13) -> VGroup:
+def make_badge(text: str, bg: str, fg: str, font_size: int = 15) -> VGroup:
     t = Text(text, font=FONT_SANS, weight=BOLD, font_size=font_size, color=fg)
     bg_box = RoundedRectangle(
-        width=t.width + 0.26,
-        height=t.height + 0.16,
-        corner_radius=(t.height + 0.16) / 2,
+        width=t.width + 0.30,
+        height=t.height + 0.18,
+        corner_radius=(t.height + 0.18) / 2,
         fill_color=bg,
         fill_opacity=1.0,
         stroke_color=fg,
-        stroke_width=1.0,
+        stroke_width=1.1,
     )
     t.move_to(bg_box.get_center())
     return VGroup(bg_box, t)
